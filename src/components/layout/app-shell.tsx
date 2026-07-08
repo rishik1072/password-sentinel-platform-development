@@ -8,12 +8,11 @@ import { NAV_ITEMS } from "./nav-items";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/components/providers/auth-provider";
 import { Button } from "@/components/ui/button";
-import { AuthUnavailableNotice } from "@/components/auth/auth-unavailable-notice";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, isLoading, logout, authAvailable, authStatusLoading } = useAuth();
+  const { user, isLoading, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleLogout = async () => {
@@ -93,10 +92,6 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <button onClick={handleLogout} aria-label="Sign out" className="text-[#808080] hover:text-[#EF4444]">
                     <LogOut size={16} />
                   </button>
-                </div>
-              ) : !authStatusLoading && !authAvailable ? (
-                <div className="px-1">
-                  <AuthUnavailableNotice className="text-xs" />
                 </div>
               ) : (
                 <div className="space-y-2 px-1">

@@ -11,22 +11,16 @@ import { loginSchema, type LoginInput } from "@/lib/validation/auth";
 import { AUTH_UNAVAILABLE_CODE, AUTH_UNAVAILABLE_MESSAGE } from "@/lib/auth/messages";
 import { Input, Label } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/components/providers/auth-provider";
-import { AuthUnavailableNotice } from "@/components/auth/auth-unavailable-notice";
 
 export default function LoginPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { authAvailable, authStatusLoading } = useAuth();
   const [serverError, setServerError] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm<LoginInput>({ resolver: zodResolver(loginSchema) });
-
-  const authDisabled = !authStatusLoading && !authAvailable;
-  const showUnavailableNotice = authDisabled;
 
   const mutation = useMutation({
     mutationFn: async (input: LoginInput) => {
@@ -62,8 +56,6 @@ export default function LoginPage() {
           <h1 className="text-xl font-semibold text-[#F5F5F5]">Sign in</h1>
           <p className="mt-1 text-sm text-[#BDBDBD]">Access your dashboard, vault and audit history.</p>
 
-          {showUnavailableNotice && <AuthUnavailableNotice className="mt-4" />}
-
           <form
             className="mt-6 space-y-4"
             onSubmit={handleSubmit((data) => {
@@ -73,18 +65,18 @@ export default function LoginPage() {
           >
             <div>
               <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" placeholder="you@company.com" disabled={authDisabled} {...register("email")} />
+              <Input id="email" type="email" placeholder="you@company.com" {...register("email")} />
               {errors.email && <p className="mt-1 text-xs text-[#EF4444]">{errors.email.message}</p>}
             </div>
             <div>
               <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" placeholder="••••••••••••" disabled={authDisabled} {...register("password")} />
+              <Input id="password" type="password" placeholder="••••••••••••" {...register("password")} />
               {errors.password && <p className="mt-1 text-xs text-[#EF4444]">{errors.password.message}</p>}
             </div>
-            {serverError && !authDisabled && (
+            {serverError && (
               <p className="rounded-lg bg-[#EF4444]/10 px-3 py-2 text-xs text-[#EF4444]">{serverError}</p>
             )}
-            <Button type="submit" className="w-full" disabled={authDisabled || mutation.isPending}>
+            <Button type="submit" className="w-full" disabled={mutation.isPending}>
               {mutation.isPending ? "Signing in…" : "Sign in"}
             </Button>
           </form>
