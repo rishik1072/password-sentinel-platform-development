@@ -11,7 +11,27 @@ const globalForDb = globalThis as typeof globalThis & {
   __psDb?: AppDatabase;
 };
 
+function isPoolClosed(pool: Pool): boolean {
+  return Boolean((pool as Pool & { ended?: boolean }).ended);
+}
+
+/** Clears cached pool/client so the next getDb() opens a fresh connection. */
+export function resetDbConnection(): void {
+  const pool = globalForDb.__psPool;
+  if (pool && !isPoolClosed(pool)) {
+    void pool.end().catch(() => undefined);
+  }
+  globalForDb.__psPool = undefined;
+  globalForDb.__psDb = undefined;
+}
+
 function getPool(): Pool {
+  const existing = globalForDb.__psPool;
+  if (existing && isPoolClosed(existing)) {
+    globalForDb.__psPool = undefined;
+    globalForDb.__psDb = undefined;
+  }
+
   if (!globalForDb.__psPool) {
     const connectionString = requireDatabaseUrl();
     globalForDb.__psPool = new Pool(getPgPoolConfig(connectionString));
@@ -21,7 +41,7 @@ function getPool(): Pool {
 
 /** Lazily opens a PostgreSQL pool and Drizzle client. Never runs during module import. */
 export function getDb(): AppDatabase {
-  if (!globalForDb.__psDb) {
+  if (!globalForDb.__psDb || (globalForDb.__psPool && isPoolClosed(globalForDb.__psPool))) {
     globalForDb.__psDb = drizzle(getPool(), { schema });
   }
   return globalForDb.__psDb;

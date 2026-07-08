@@ -3,6 +3,13 @@
  * connection is requested — never at module import or app startup.
  */
 
+const DATABASE_URL_KEYS = [
+  "DATABASE_URL",
+  "POSTGRES_URL",
+  "POSTGRES_PRISMA_URL",
+  "POSTGRES_URL_NON_POOLING",
+] as const;
+
 function isProduction(): boolean {
   return process.env.NODE_ENV === "production";
 }
@@ -20,18 +27,30 @@ export class DatabaseNotConfiguredError extends Error {
   }
 }
 
-/** Returns true when DATABASE_URL is present and non-empty. Never throws. */
+function readDatabaseUrlFromEnv(): { url: string; source: string } | null {
+  for (const key of DATABASE_URL_KEYS) {
+    const value = process.env[key]?.trim();
+    if (value) return { url: value, source: key };
+  }
+  return null;
+}
+
+/** Returns true when a PostgreSQL URL is present. Never throws. */
 export function isDatabaseConfigured(): boolean {
-  return Boolean(process.env.DATABASE_URL?.trim());
+  return readDatabaseUrlFromEnv() !== null;
 }
 
-/** Returns DATABASE_URL or null. Never throws. */
+/** Which env var supplied the database URL (for diagnostics only). */
+export function getDatabaseUrlSource(): string | null {
+  return readDatabaseUrlFromEnv()?.source ?? null;
+}
+
+/** Returns the PostgreSQL connection string or null. Never throws. */
 export function getDatabaseUrl(): string | null {
-  const url = process.env.DATABASE_URL?.trim();
-  return url || null;
+  return readDatabaseUrlFromEnv()?.url ?? null;
 }
 
-/** Validates DATABASE_URL and returns it. Throws only when a DB connection is needed. */
+/** Validates a database URL is configured and returns it. Throws only when a DB connection is needed. */
 export function requireDatabaseUrl(): string {
   const url = getDatabaseUrl();
   if (!url) {

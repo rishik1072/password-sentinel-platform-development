@@ -7,15 +7,15 @@ import { verifyRefreshToken, signAccessToken, signRefreshToken, REFRESH_TOKEN_TT
 import { hashToken } from "@/lib/auth/password";
 import { ACCESS_COOKIE, REFRESH_COOKIE, cookieOptions } from "@/lib/auth/session";
 import { jsonError, handleApiError } from "@/lib/api-utils";
-import { authUnavailableResponse, verifyAuthDatabase } from "@/lib/auth/availability";
+import { authNotConfiguredResponse, isAuthAvailable } from "@/lib/auth/availability";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
   try {
-    if (!(await verifyAuthDatabase())) {
-      return authUnavailableResponse();
+    if (!isAuthAvailable()) {
+      return authNotConfiguredResponse();
     }
 
     const cookieHeader = req.headers.get("cookie") ?? "";

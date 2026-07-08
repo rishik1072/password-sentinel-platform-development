@@ -49,9 +49,10 @@ export function getPgPoolConfig(connectionString: string): PoolConfig {
   return {
     connectionString: normalizedUrl,
     max: isProduction || usesPooler || onVercel ? 1 : 10,
-    idleTimeoutMillis: isProduction || onVercel ? 5_000 : 20_000,
+    idleTimeoutMillis: isProduction || onVercel ? 10_000 : 20_000,
     connectionTimeoutMillis: 15_000,
-    allowExitOnIdle: isProduction || onVercel,
+    // Do not use allowExitOnIdle on serverless — it closes the pool while the
+    // module-level cache still references it, causing permanent connection failures.
     ...(requiresSsl ? { ssl: { rejectUnauthorized: false } } : {}),
   };
 }

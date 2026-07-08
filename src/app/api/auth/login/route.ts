@@ -8,15 +8,15 @@ import { verifyPassword, hashToken } from "@/lib/auth/password";
 import { signAccessToken, signRefreshToken, REFRESH_TOKEN_TTL_SECONDS } from "@/lib/auth/jwt";
 import { ACCESS_COOKIE, REFRESH_COOKIE, cookieOptions } from "@/lib/auth/session";
 import { handleApiError, jsonError, rateLimit, clientKey } from "@/lib/api-utils";
-import { authUnavailableResponse, verifyAuthDatabase } from "@/lib/auth/availability";
+import { authNotConfiguredResponse, isAuthAvailable } from "@/lib/auth/availability";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
   try {
-    if (!(await verifyAuthDatabase())) {
-      return authUnavailableResponse();
+    if (!isAuthAvailable()) {
+      return authNotConfiguredResponse();
     }
 
     if (!rateLimit(`login:${clientKey(req)}`, 15, 10 * 60 * 1000)) {

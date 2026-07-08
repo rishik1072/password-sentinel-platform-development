@@ -31,6 +31,7 @@ export default function RegisterPage() {
   const password = useWatch({ control, name: "password" }) ?? "";
   const strength = useMemo(() => analyzePasswordStrength(password), [password]);
   const authDisabled = !authStatusLoading && !authAvailable;
+  const showUnavailableNotice = authDisabled;
 
   const mutation = useMutation({
     mutationFn: async (input: RegisterInput) => {
@@ -66,7 +67,7 @@ export default function RegisterPage() {
           <h1 className="text-xl font-semibold text-[#F5F5F5]">Create your account</h1>
           <p className="mt-1 text-sm text-[#BDBDBD]">Unlock the dashboard, demo vault and audit history.</p>
 
-          {authDisabled && <AuthUnavailableNotice className="mt-4" />}
+          {showUnavailableNotice && <AuthUnavailableNotice className="mt-4" />}
 
           <form
             className="mt-6 space-y-4"

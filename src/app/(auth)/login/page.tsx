@@ -26,6 +26,7 @@ export default function LoginPage() {
   } = useForm<LoginInput>({ resolver: zodResolver(loginSchema) });
 
   const authDisabled = !authStatusLoading && !authAvailable;
+  const showUnavailableNotice = authDisabled;
 
   const mutation = useMutation({
     mutationFn: async (input: LoginInput) => {
@@ -61,7 +62,7 @@ export default function LoginPage() {
           <h1 className="text-xl font-semibold text-[#F5F5F5]">Sign in</h1>
           <p className="mt-1 text-sm text-[#BDBDBD]">Access your dashboard, vault and audit history.</p>
 
-          {authDisabled && <AuthUnavailableNotice className="mt-4" />}
+          {showUnavailableNotice && <AuthUnavailableNotice className="mt-4" />}
 
           <form
             className="mt-6 space-y-4"
